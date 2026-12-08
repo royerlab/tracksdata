@@ -2008,13 +2008,15 @@ class BaseGraph(abc.ABC):
             )
 
         # restore fixed-shape array dtypes, inferred as (nested) lists from the first node / edge
-        for schemas, props_metadata, attrs in (
-            (indexed_graph._node_attr_schemas(), geff_metadata.node_props_metadata, rx_graph.nodes()),
-            (indexed_graph._edge_attr_schemas(), geff_metadata.edge_props_metadata, rx_graph.edges()),
+        first_node = rx_graph[rx_graph.node_indices()[0]] if rx_graph.num_nodes() else {}
+        first_edge = rx_graph.get_edge_data_by_index(rx_graph.edge_indices()[0]) if rx_graph.num_edges() else {}
+        for schemas, props_metadata, first_attrs in (
+            (indexed_graph._node_attr_schemas(), geff_metadata.node_props_metadata, first_node),
+            (indexed_graph._edge_attr_schemas(), geff_metadata.edge_props_metadata, first_edge),
         ):
             for key, schema in schemas.items():
                 if isinstance(schema.dtype, pl.List) and key in props_metadata and not props_metadata[key].varlength:
-                    dtype = pl.Series(np.asarray(attrs[0][key])[None]).dtype
+                    dtype = pl.Series(np.asarray(first_attrs[key])[None]).dtype
                     schemas[key] = AttrSchema(key=key, dtype=dtype)
 
         node_attr_key = indexed_graph.node_attr_keys()
