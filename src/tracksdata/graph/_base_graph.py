@@ -2007,6 +2007,16 @@ class BaseGraph(abc.ABC):
                 node_id_map=node_id_map,
             )
 
+        # restore fixed-shape array dtypes, inferred as (nested) lists from the first node / edge
+        for schemas, props_metadata, attrs in (
+            (indexed_graph._node_attr_schemas(), geff_metadata.node_props_metadata, rx_graph.nodes()),
+            (indexed_graph._edge_attr_schemas(), geff_metadata.edge_props_metadata, rx_graph.edges()),
+        ):
+            for key, schema in schemas.items():
+                if isinstance(schema.dtype, pl.List) and key in props_metadata and not props_metadata[key].varlength:
+                    dtype = pl.Series(np.asarray(attrs[0][key])[None]).dtype
+                    schemas[key] = AttrSchema(key=key, dtype=dtype)
+
         node_attr_key = indexed_graph.node_attr_keys()
         if DEFAULT_ATTR_KEYS.MASK in node_attr_key and DEFAULT_ATTR_KEYS.BBOX in node_attr_key:
             from tracksdata.nodes._mask import Mask

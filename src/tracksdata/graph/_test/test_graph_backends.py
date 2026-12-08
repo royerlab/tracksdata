@@ -3091,6 +3091,15 @@ def test_geff_roundtrip(graph_backend: BaseGraph) -> None:
         geff_graph.rx_graph,
     )
 
+    # second roundtrip, fixed-shape arrays must keep their dtype
+    assert geff_graph.node_attrs().schema["ndfeature"] == pl.Array(pl.Float64, (3, 1))
+    assert geff_graph.node_attrs().schema[DEFAULT_ATTR_KEYS.BBOX] == pl.Array(pl.Int64, 4)
+    second_store = MemoryStore()
+    geff_graph.to_geff(geff_store=second_store)
+    second_graph, second_metadata = IndexedRXGraph.from_geff(second_store)
+    assert not second_metadata.node_props_metadata[DEFAULT_ATTR_KEYS.BBOX].varlength
+    assert second_graph.node_attrs().schema == geff_graph.node_attrs().schema
+
 
 def test_geff_roundtrip_custom_metadata(graph_backend: BaseGraph) -> None:
     """Graph metadata must survive `to_geff` when the caller supplies its own `GeffMetadata`."""
