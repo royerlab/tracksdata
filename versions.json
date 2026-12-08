@@ -7,11 +7,16 @@
     ]
   },
   {
-    "version": "0.1.0rc13",
-    "title": "0.1.0rc13",
+    "version": "0.1.0rc14",
+    "title": "0.1.0rc14",
     "aliases": [
       "latest"
     ]
+  },
+  {
+    "version": "0.1.0rc13",
+    "title": "0.1.0rc13",
+    "aliases": []
   },
   {
     "version": "0.1.0rc12",
