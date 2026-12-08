@@ -3098,7 +3098,7 @@ def test_geff_roundtrip(graph_backend: BaseGraph) -> None:
     geff_graph.to_geff(geff_store=second_store)
     second_graph, second_metadata = IndexedRXGraph.from_geff(second_store)
     assert not second_metadata.node_props_metadata[DEFAULT_ATTR_KEYS.BBOX].varlength
-    assert second_graph.node_attrs().schema == geff_graph.node_attrs().schema
+    assert dict(second_graph.node_attrs().schema) == dict(geff_graph.node_attrs().schema)
 
 
 def test_geff_roundtrip_custom_metadata(graph_backend: BaseGraph) -> None:
